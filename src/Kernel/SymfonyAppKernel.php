@@ -162,7 +162,7 @@ final class SymfonyAppKernel implements ForeignKernelInterface
 
         return $this->runInside(function () use ($appRequest): Response {
             $kernel = $this->kernel();
-            $response = $kernel->handle($appRequest, HttpKernelInterface::MAIN_REQUEST, true);
+            $response = $kernel->handle($appRequest, HttpKernelInterface::MASTER_REQUEST, true);
             if ($kernel instanceof TerminableInterface) {
                 $kernel->terminate($appRequest, $response);
             }

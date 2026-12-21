@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (5.x)
+## Unreleased (2.x)
 
-The first tagged release of this branch will be `5.0.0.0`.
+The first tagged release of this branch will be `2.0.0.0`.
 
 - Added: In-process Symfony application kernel: own kernel class outside the platform's namespace,
   lazy boot, environment kept inside the state guard, platform cookies filtered out, mount prefix

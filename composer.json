@@ -1,0 +1,87 @@
+{
+    "name": "se7enxweb/exponential-platform-symfony-app-bridge",
+    "description": "Symfony applications inside Exponential Platform: Symfony 6.4, 7 and 8 apps in-process next to the platform (shared Symfony, own kernel and container) or proxied with their own PHP-FPM pool. Signed identity subscriber with mapped roles, bin/console through exponential:kernel:run, cache tags shared with the platform, conformance tested.",
+    "type": "symfony-bundle",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge",
+    "support": {
+        "issues": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/issues",
+        "source": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/tree/6.x",
+        "docs": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/blob/6.x/README.md"
+    },
+    "authors": [
+        {
+            "name": "7x",
+            "email": "info@se7enx.com",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "keywords": [
+        "bridge",
+        "cms",
+        "composer",
+        "console",
+        "dxp",
+        "exponential",
+        "exponential-platform",
+        "multi-kernel",
+        "multi-kernel-bridge",
+        "php",
+        "platform",
+        "symfony",
+        "symfony-app",
+        "symfony-bundle"
+    ],
+    "require": {
+        "php": "^8.4",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "^6.0@dev",
+        "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "^1.0@dev",
+        "symfony/dependency-injection": "^8.1",
+        "symfony/filesystem": "^8.1",
+        "symfony/http-foundation": "^8.1",
+        "symfony/http-kernel": "^8.1"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/security-core": "^8.1"
+    },
+    "suggest": {
+        "symfony/security-core": "Signs the asserted user in for the request (the companion subscriber, proxy mode)"
+    },
+    "repositories": {
+        "mkb-bundle": {
+            "type": "vcs",
+            "url": "https://github.com/se7enxweb/exponential-platform-multi-kernel-bundle"
+        },
+        "mkb-profile-symfony-app": {
+            "type": "vcs",
+            "url": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-symfony-app"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Exponential\\MultiKernel\\SymfonyApp\\": "src/",
+            "Exponential\\MultiKernel\\SymfonyApp\\Companion\\": "companion/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Exponential\\MultiKernel\\SymfonyApp\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-6.x": "6.0.x-dev"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

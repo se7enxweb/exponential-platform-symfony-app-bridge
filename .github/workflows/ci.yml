@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ['6.x']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: se7enxweb/exponential-platform-multi-kernel-bundle
+          ref: '6.x'
+          path: .ci/bundle
+      - uses: actions/checkout@v5
+        with:
+          repository: se7enxweb/exponential-platform-multi-kernel-profile-symfony-app
+          ref: '1.x'
+          path: .ci/profile
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2, php-cs-fixer:3
+      - name: Lint
+        run: find src tests companion -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Install (bundle from the checkout)
+        run: |
+          composer config repositories.mkb-bundle '{"type": "path", "url": ".ci/bundle", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-bundle": "6.0.x-dev"}}}'
+          composer config repositories.mkb-profile-symfony-app '{"type": "path", "url": ".ci/profile", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "1.0.x-dev"}}}'
+          composer update --no-interaction --no-progress --prefer-dist
+      - name: Principle gate (the application's Symfony is never a runtime requirement beyond the platform's)
+        run: |
+          php -r '$r = json_decode(file_get_contents("composer.json"), true)["require"]; foreach (array_keys($r) as $p) { if (preg_match("#^(symfony/framework-bundle|symfony/security-|laravel/|drupal/)#", $p)) { fwrite(STDERR, "forbidden: $p\n"); exit(1); } } echo "PASS\n";'
+      - name: PHPStan (phpstan.neon.dist)
+        if: strategy.job-index == 0
+        run: |
+          composer require --dev phpstan/phpstan:^2.1 --no-interaction --no-progress --quiet
+          vendor/bin/phpstan analyse --no-progress
+      - name: Coding standard (.php-cs-fixer.dist.php)
+        if: strategy.job-index == 0
+        run: php-cs-fixer fix --dry-run --diff
+      - name: No TODO or FIXME without an issue
+        run: |
+          if grep -rnwE 'TODO|FIXME' --include='*.php' src tests | grep -vE '(TODO|FIXME)\(#[0-9]+\)'; then exit 1; fi
+      - name: Tests
+        run: vendor/bin/phpunit

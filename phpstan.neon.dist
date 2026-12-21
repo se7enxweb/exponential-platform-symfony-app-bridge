@@ -1,0 +1,7 @@
+# Static analysis: level 8 (every type declared and checked, nullable values handled).
+parameters:
+    level: 8
+    paths:
+        - src
+        - companion
+    tmpDir: var/phpstan

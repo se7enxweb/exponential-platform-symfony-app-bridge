@@ -1,7 +1,7 @@
 <?php
 
 /**
- * How this bridge's 4.x branch (Exponential Platform DXP 4.6: Synergy 5.4, PHP 7.4 to 8.5) is made from 5.x
+ * How this bridge's 3.x branch is made from 5.x
  * (the companion runs inside the foreign kernel's own PHP and is not downgraded):
  * Rector's downgrade sets down to PHP 7.4, PHPUnit attributes to annotations. Run it, then the
  * Symfony 5.4 API fixes that Rector does not know (see CHANGELOG), then the test suite on PHP 7.4.

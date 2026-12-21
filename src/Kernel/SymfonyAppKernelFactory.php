@@ -17,7 +17,7 @@ use Exponential\MultiKernel\Kernel\KernelMode;
  */
 final class SymfonyAppKernelFactory implements KernelFactoryInterface
 {
-    public function supports(string $kernelType, KernelMode $mode, array $config): bool
+    public function supports(string $kernelType, string $mode, array $config): bool
     {
         return 'symfony-app' === $kernelType && KernelMode::InProcess === $mode;
     }

@@ -22,10 +22,20 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 final class SymfonyAppAddSteps implements AddStepProviderInterface
 {
-    public function __construct(
-        private readonly ComposerRunnerInterface $composer,
-        private readonly Filesystem $fs = new Filesystem(),
-    ) {
+    /**
+     * @readonly
+     */
+    private ComposerRunnerInterface $composer;
+    /**
+     * @readonly
+     */
+    private Filesystem $fs;
+
+    public function __construct(ComposerRunnerInterface $composer, ?Filesystem $fs = null)
+    {
+        $fs ??= new Filesystem();
+        $this->composer = $composer;
+        $this->fs = $fs;
     }
 
     public function supports(string $kernel): bool
@@ -41,7 +51,7 @@ final class SymfonyAppAddSteps implements AddStepProviderInterface
         $env = 'EXP_MKB_' . strtoupper((string) preg_replace('/[^a-z0-9]+/i', '_', $name));
         $secrets = $project . '/var/multi-kernel/secrets';
         $secretFile = $secrets . '/' . $name . '-app-secret';
-        $constraint = preg_match('/^\d+(\.\d+)?$/', $context->version) ? '^' . $context->version . (str_contains($context->version, '.') ? '' : '.0') : $context->version;
+        $constraint = preg_match('/^\d+(\.\d+)?$/', $context->version) ? '^' . $context->version . (false !== strpos($context->version, '.') ? '' : '.0') : $context->version;
         $namespace = Skeleton::namespaceFor($name);
         $fs = $this->fs;
         $composer = $this->composer;

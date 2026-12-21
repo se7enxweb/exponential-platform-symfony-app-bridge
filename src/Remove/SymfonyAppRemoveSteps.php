@@ -23,7 +23,7 @@ final class SymfonyAppRemoveSteps implements RemoveStepProviderInterface
     {
         $lines = [];
         foreach (['.env.local', '.env'] as $file) {
-            if (is_file($context->root() . '/' . $file) && str_contains((string) file_get_contents($context->root() . '/' . $file), 'DATABASE_URL')) {
+            if (is_file($context->root() . '/' . $file) && false !== strpos((string) file_get_contents($context->root() . '/' . $file), 'DATABASE_URL')) {
                 $lines[] = 'Symfony application database (DATABASE_URL in ' . $file . '): left as it is; back it up and empty it by hand.';
                 break;
             }

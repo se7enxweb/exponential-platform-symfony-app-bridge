@@ -28,10 +28,50 @@ use Symfony\Component\HttpKernel\TerminableInterface;
  */
 final class SymfonyAppKernel implements ForeignKernelInterface
 {
-    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
+    /**
+     * @readonly
+     */
+    private string $name;
+    /**
+     * @readonly
+     */
+    private string $root;
+    /**
+     * @var class-string|string
+     *
+     * @readonly
+     */
+    private string $kernelClass;
+    /**
+     * @var array<string, string>
+     *
+     * @readonly
+     */
+    private array $autoload = [];
+    /**
+     * @var array<string, string>
+     *
+     * @readonly
+     */
+    private array $env = [];
+    /**
+     * @readonly
+     */
+    private ?string $mount = null;
+    /**
+     * @readonly
+     */
+    private bool $stripPrefix = false;
+    /**
+     * @var mixed[]
+     */
+    public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
 
     private ?KernelInterface $kernel = null;
-    private readonly StateGuard $guard;
+    /**
+     * @readonly
+     */
+    private StateGuard $guard;
 
     /**
      * @param class-string|string   $kernelClass
@@ -39,14 +79,21 @@ final class SymfonyAppKernel implements ForeignKernelInterface
      * @param array<string, string> $env
      */
     public function __construct(
-        private readonly string $name,
-        private readonly string $root,
-        private readonly string $kernelClass,
-        private readonly array $autoload = [],
-        private readonly array $env = [],
-        private readonly ?string $mount = null,
-        private readonly bool $stripPrefix = false,
+        string $name,
+        string $root,
+        string $kernelClass,
+        array $autoload = [],
+        array $env = [],
+        ?string $mount = null,
+        bool $stripPrefix = false
     ) {
+        $this->name = $name;
+        $this->root = $root;
+        $this->kernelClass = $kernelClass;
+        $this->autoload = $autoload;
+        $this->env = $env;
+        $this->mount = $mount;
+        $this->stripPrefix = $stripPrefix;
         $this->guard = new StateGuard($root, function (): void {
             foreach ($this->env as $key => $value) {
                 $_SERVER[$key] = $_ENV[$key] = $value;
@@ -64,14 +111,17 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         return 'symfony-app';
     }
 
-    public function getMode(): KernelMode
+    public function getMode(): string
     {
         return KernelMode::InProcess;
     }
 
-    public function runInside(callable $callback): mixed
+    /**
+     * @return mixed
+     */
+    public function runInside(callable $callback)
     {
-        return $this->guard->run(function () use ($callback): mixed {
+        return $this->guard->run(function () use ($callback) {
             $this->boot();
 
             return $callback();
@@ -87,8 +137,8 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         return (bool) $this->runInside(function () use ($request): bool {
             $router = $this->kernel()->getContainer()->get('router');
             try {
-                return method_exists($router, 'matchRequest') && [] !== $router->matchRequest(self::forApp($request, null, false));
-            } catch (\Throwable) {
+                return \is_object($router) && method_exists($router, 'matchRequest') && [] !== $router->matchRequest(self::forApp($request, null, false));
+            } catch (\Throwable $exception) {
                 return false;
             }
         });
@@ -133,11 +183,11 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         }
         $loader = self::platformLoader();
         foreach ($this->autoload as $prefix => $dir) {
-            $loader?->addPsr4($prefix, $dir);
+            ($nullsafeVariable1 = $loader) ? $nullsafeVariable1->addPsr4($prefix, $dir) : null;
         }
         $class = $this->kernelClass;
         if (!class_exists($class)) {
-            throw new \RuntimeException(sprintf('The kernel class %s of "%s" is not autoloadable (options.autoload).', $class, $this->name));
+            throw new \RuntimeException(sprintf('The kernel class %s of "%s" (%s) is not autoloadable (options.autoload).', $class, $this->name, $this->root));
         }
         $env = (string) ($this->env['APP_ENV'] ?? 'prod');
         $kernel = new $class($env, \in_array(strtolower((string) ($this->env['APP_DEBUG'] ?? '0')), ['1', 'true'], true));
@@ -166,7 +216,7 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         $copy = $request->duplicate();
         foreach (array_keys($copy->cookies->all()) as $cookie) {
             foreach (self::PLATFORM_COOKIES as $pattern) {
-                if (str_ends_with($pattern, '*') ? str_starts_with((string) $cookie, substr($pattern, 0, -1)) : $cookie === $pattern) {
+                if (0 === substr_compare($pattern, '*', -strlen('*')) ? 0 === strncmp((string) $cookie, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) : $cookie === $pattern) {
                     $copy->cookies->remove((string) $cookie);
                 }
             }
@@ -175,10 +225,10 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         if ($strip && null !== $mount) {
             $uri = (string) $copy->server->get('REQUEST_URI', '/');
             $prefix = rtrim($mount, '/');
-            if (str_starts_with($uri, $prefix)) {
+            if (0 === strncmp($uri, $prefix, strlen($prefix))) {
                 $copy->server->set('REQUEST_URI', substr($uri, \strlen($prefix)) ?: '/');
             }
-            $copy = $copy->duplicate(server: $copy->server->all());
+            $copy = $copy->duplicate(null, null, null, null, null, $copy->server->all());
         }
 
         return $copy;

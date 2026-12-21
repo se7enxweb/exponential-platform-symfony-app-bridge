@@ -34,9 +34,15 @@ final class SymfonyAppAddStepsTest extends TestCase
     {
         $calls = &$this->calls;
         $composer = new class($calls) implements ComposerRunnerInterface {
+            /**
+             * @var list<list<string>>
+             */
+            private array $calls;
+
             /** @param list<list<string>> $calls */
-            public function __construct(private array &$calls)
+            public function __construct(array &$calls)
             {
+                $this->calls = &$calls;
             }
 
             public function run(string $projectDir, array $arguments): void
@@ -49,7 +55,7 @@ final class SymfonyAppAddStepsTest extends TestCase
             }
         };
         $decision = (new CompatibilityChecker())->decide('6.x', 'symfony-app', '8', $mode);
-        $context = new AddContext('shop', 'symfony-app', '8', '6.x', $decision, $this->project, 'www.example.com', 'mysql', ['kernel' => 'symfony-app', 'mode' => $decision->mode->value, 'public_base_url' => '/shop'], ['pool-user' => 'example']);
+        $context = new AddContext('shop', 'symfony-app', '8', '6.x', $decision, $this->project, 'www.example.com', 'mysql', ['kernel' => 'symfony-app', 'mode' => $decision->mode, 'public_base_url' => '/shop'], ['pool-user' => 'example']);
 
         return [(new SymfonyAppAddSteps($composer))->steps($context), $context];
     }

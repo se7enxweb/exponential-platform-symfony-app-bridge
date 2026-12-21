@@ -135,7 +135,12 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         }
 
         return (bool) $this->runInside(function () use ($request): bool {
-            $router = $this->kernel()->getContainer()->get('router');
+            // Symfony 3.4: a kernel's container is nullable.
+            $container = $this->kernel()->getContainer();
+            if (null === $container) {
+                return false;
+            }
+            $router = $container->get('router');
             try {
                 return \is_object($router) && method_exists($router, 'matchRequest') && [] !== $router->matchRequest(self::forApp($request, null, false));
             } catch (\Throwable $exception) {

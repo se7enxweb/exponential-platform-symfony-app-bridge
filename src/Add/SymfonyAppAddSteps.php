@@ -107,13 +107,16 @@ final class SymfonyAppAddSteps implements AddStepProviderInterface
             $companion = \dirname(__DIR__, 2) . '/companion';
             $steps[] = new AddStep(
                 'proxy',
-                sprintf('write %s, the companion subscriber into %s/src/EventSubscriber, .env.local and the signing key file', $poolFile, $app),
+                sprintf('write %s, the companion subscriber into %s/src/EventSubscriber, the health route /up, .env.local and the signing key file', $poolFile, $app),
                 ['pool' => $poolFile, 'socket' => $socket, 'pool_user' => $user, 'keys_file' => $keysFile, 'env' => [$env . '_KEYS_FILE' => $keysFile]],
                 static function () use ($fs, $poolFile, $pool, $app, $companion, $keysFile, $secretFile, $user): void {
                     $fs->dumpFile($poolFile, $pool);
                     foreach (['VerifyExponentialIdentity', 'AssertionCheck'] as $class) {
                         $code = (string) file_get_contents($companion . '/' . $class . '.php');
                         $fs->dumpFile($app . '/src/EventSubscriber/' . $class . '.php', str_replace('namespace Exponential\\MultiKernel\\SymfonyApp\\Companion;', 'namespace App\\EventSubscriber;', $code));
+                    }
+                    if (!is_file($app . '/src/Controller/ExpMkbHealthController.php')) {
+                        $fs->dumpFile($app . '/src/Controller/ExpMkbHealthController.php', Skeleton::healthController());
                     }
                     if (!is_file($keysFile)) {
                         $fs->dumpFile($keysFile, (string) json_encode(['k' . date('Ymd') => base64_encode(random_bytes(32))]));

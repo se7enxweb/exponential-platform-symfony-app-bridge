@@ -91,6 +91,7 @@ final class SymfonyAppAddStepsTest extends TestCase
         $subscriber = (string) file_get_contents($app . '/src/EventSubscriber/VerifyExponentialIdentity.php');
         self::assertStringContainsString('namespace App\\EventSubscriber;', $subscriber);
         self::assertFileExists($app . '/src/EventSubscriber/AssertionCheck.php');
+        self::assertStringContainsString("#[Route('/up'", (string) file_get_contents($app . '/src/Controller/ExpMkbHealthController.php'));
         self::assertStringContainsString('APP_SECRET=', (string) file_get_contents($app . '/.env.local'));
         self::assertSame('fastcgi', $context->instance['transport']['type']);
         self::assertSame($app . '/public/index.php', $context->instance['transport']['script_filename']);

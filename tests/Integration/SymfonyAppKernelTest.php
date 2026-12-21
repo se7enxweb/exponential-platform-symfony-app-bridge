@@ -34,6 +34,7 @@ final class SymfonyAppKernelTest extends TestCase
             self::assertSame(200, $response->getStatusCode(), (string) $response->getContent());
             self::assertSame(['app' => 'MkbShop', 'symfony' => Kernel::VERSION], json_decode((string) $response->getContent(), true));
             self::assertSame(404, $kernel->handle(Request::create('https://www.example.com/shop/missing'))->getStatusCode());
+            self::assertSame(200, $kernel->handle(Request::create('https://www.example.com/shop/up'))->getStatusCode());
             self::assertSame('platform', $_SERVER['APP_ENV'], 'the application\'s environment stays inside the guard');
             self::assertArrayNotHasKey('APP_SECRET', $_SERVER);
             self::assertSame([], $before->diff(GlobalState::capture()), 'platform state unchanged');

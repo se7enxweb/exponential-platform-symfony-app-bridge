@@ -58,12 +58,12 @@ final class SymfonyAppRunProvider implements RunProviderInterface
         return new RunSpec(array_merge([$shim], $context->args), $root, $env);
     }
 
-    /** @param array<string, string> $autoload */
-    public static function shim(string $autoload, string $kernelClass, array $autoload_): string
+    /** @param array<string, string> $prefixes PSR-4 prefix => absolute directory */
+    public static function shim(string $autoload, string $kernelClass, array $prefixes): string
     {
         $a = var_export($autoload, true);
         $k = var_export($kernelClass, true);
-        $p = var_export($autoload_, true);
+        $p = var_export($prefixes, true);
 
         return <<<PHP
             <?php

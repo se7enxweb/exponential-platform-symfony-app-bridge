@@ -28,6 +28,7 @@ final class VerifyExponentialIdentity implements EventSubscriberInterface
 {
     public const HEADER = 'X-Exp-Kernel-Identity';
 
+    /** @param UserProviderInterface<\Symfony\Component\Security\Core\User\UserInterface>|null $users */
     public function __construct(
         private readonly ?TokenStorageInterface $tokens = null,
         private readonly ?UserProviderInterface $users = null,

@@ -87,7 +87,7 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         return (bool) $this->runInside(function () use ($request): bool {
             $router = $this->kernel()->getContainer()->get('router');
             try {
-                return \is_object($router) && method_exists($router, 'matchRequest') && [] !== $router->matchRequest(self::forApp($request, null, false));
+                return method_exists($router, 'matchRequest') && [] !== $router->matchRequest(self::forApp($request, null, false));
             } catch (\Throwable) {
                 return false;
             }
@@ -123,18 +123,13 @@ final class SymfonyAppKernel implements ForeignKernelInterface
 
     private function kernel(): KernelInterface
     {
-        $this->boot();
-        if (null === $this->kernel) {
-            throw new \LogicException(sprintf('The Symfony application in "%s" did not boot.', $this->root));
-        }
-
-        return $this->kernel;
+        return $this->kernel ?? $this->boot();
     }
 
-    private function boot(): void
+    private function boot(): KernelInterface
     {
         if (null !== $this->kernel) {
-            return;
+            return $this->kernel;
         }
         $loader = self::platformLoader();
         foreach ($this->autoload as $prefix => $dir) {
@@ -150,7 +145,8 @@ final class SymfonyAppKernel implements ForeignKernelInterface
             throw new \RuntimeException(sprintf('%s is not a Symfony kernel.', $class));
         }
         $kernel->boot();
-        $this->kernel = $kernel;
+
+        return $this->kernel = $kernel;
     }
 
     private static function platformLoader(): ?ClassLoader

@@ -34,8 +34,8 @@
     ],
     "require": {
         "php": ">=7.4",
-        "se7enxweb/exponential-platform-multi-kernel-bundle": "^2.0@dev",
-        "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "^1.0@dev",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "~1.0.0.0",
+        "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "~1.0.0.0",
         "symfony/dependency-injection": "^3.4",
         "symfony/filesystem": "^3.4",
         "symfony/http-foundation": "^3.4",
@@ -254,11 +254,6 @@
                     "PKSA-hw1r-dr9r-zdcm": "CVE-2026-156288 on twig/twig: Fixed in se7enxweb/twig 2.16.7, which backports the upstream fix of Twig 3.32.1 to the 2.x line it replaces twig/twig with (the sandbox checks __toString() on the result of operators that can hold their operands, such as the array union and arithmetic)."
                 }
             }
-        }
-    },
-    "extra": {
-        "branch-alias": {
-            "dev-2.x": "2.0.x-dev"
         }
     },
     "scripts": {

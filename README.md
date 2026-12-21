@@ -5,7 +5,8 @@ Symfony applications inside Exponential Platform: Symfony 6.4, 7 and 8 apps in-p
 `se7enxweb/exponential-platform-symfony-app-bridge` adds Symfony applications to the Exponential
 Platform Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status:** on Packagist as the development version `6.x-dev`; tagged releases follow. Branch `6.x` targets
+> **Status:** released as `1.4.0.0` (2026-12-21; later fixes count the last position, `1.4.0.1`); the
+> branch head is on Packagist as `6.x-dev`. Branch `6.x` targets
 > Exponential Platform DXP 6.x (Synergy 8.2, PHP 8.4+), where Symfony 8 applications run in-process
 > (WP0 gate "symfony-app-bundles" passed) and Symfony 6.4 and 7 applications are proxied.
 

@@ -201,7 +201,7 @@ final class SymfonyAppKernel implements ForeignKernelInterface
 
     private static function platformLoader(): ?ClassLoader
     {
-        foreach (spl_autoload_functions() as $f) {
+        foreach (spl_autoload_functions() ?: [] as $f) {
             if (\is_array($f) && $f[0] instanceof ClassLoader) {
                 return $f[0];
             }

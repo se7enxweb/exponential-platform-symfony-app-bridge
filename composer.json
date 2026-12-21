@@ -34,8 +34,8 @@
     ],
     "require": {
         "php": ">=8.0",
-        "se7enxweb/exponential-platform-multi-kernel-bundle": "^3.0@dev",
-        "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "^1.0@dev",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "~1.1.0.0",
+        "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "~1.0.0.0",
         "symfony/dependency-injection": "^5.4",
         "symfony/filesystem": "^5.4",
         "symfony/http-foundation": "^5.4",
@@ -73,11 +73,6 @@
     "config": {
         "sort-packages": true,
         "allow-plugins": false
-    },
-    "extra": {
-        "branch-alias": {
-            "dev-3.x": "3.0.x-dev"
-        }
     },
     "scripts": {
         "test": "phpunit"

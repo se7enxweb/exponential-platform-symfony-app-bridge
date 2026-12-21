@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (3.x)
+## 1.1.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `3.0.0.0`.
+The first release of this branch.
 
 - Added: In-process Symfony application kernel: own kernel class outside the platform's namespace,
   lazy boot, environment kept inside the state guard, platform cookies filtered out, mount prefix

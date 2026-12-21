@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Exponential\MultiKernel\SymfonyApp\Companion;
 
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -22,7 +23,8 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
  * The claims go to the request (`_exp_mkb_login`, `_exp_mkb_roles`). With the application's
  * security in place, the login is signed in for this request only (no session), its roles being
  * the user's own plus the asserted ones as ROLE_<NAME> (the instance's role map, MKB-R14, R17).
- * Anything unsigned or badly signed is ignored and logged, never believed.
+ * Anything unsigned or badly signed is ignored and logged, never believed. With the application's
+ * cache (cache.app), a replayed assertion is refused across the whole pool, not only per worker.
  */
 final class VerifyExponentialIdentity implements EventSubscriberInterface
 {
@@ -33,6 +35,7 @@ final class VerifyExponentialIdentity implements EventSubscriberInterface
         private readonly ?TokenStorageInterface $tokens = null,
         private readonly ?UserProviderInterface $users = null,
         private readonly string $firewall = 'main',
+        private readonly ?CacheItemPoolInterface $cache = null,
     ) {
     }
 
@@ -50,8 +53,18 @@ final class VerifyExponentialIdentity implements EventSubscriberInterface
         if (!$event->isMainRequest() || null === $token || '' === $token) {
             return;
         }
+        $cache = $this->cache;
+        $remember = null === $cache ? null : static function (string $nonce, int $until) use ($cache): bool {
+            $item = $cache->getItem('exp_mkb_nonce_' . hash('sha256', $nonce));
+            if ($item->isHit()) {
+                return false;
+            }
+            $cache->save($item->set(1)->expiresAfter(max(1, $until - time())));
+
+            return true;
+        };
         try {
-            $claims = AssertionCheck::verify($token, $request->getMethod(), $request->getPathInfo(), (string) $request->getContent(), AssertionCheck::keysFromEnvironment(), (string) getenv('EXP_MKB_INSTANCE'));
+            $claims = AssertionCheck::verify($token, $request->getMethod(), $request->getPathInfo(), (string) $request->getContent(), AssertionCheck::keysFromEnvironment(), (string) getenv('EXP_MKB_INSTANCE'), null, $remember);
         } catch (\RuntimeException $e) {
             error_log('exp-mkb-companion: identity refused: ' . $e->getMessage());
 

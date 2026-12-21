@@ -94,6 +94,20 @@ final class CompanionTest extends TestCase
         self::assertSame(['ROLE_USER', 'ROLE_EDITOR', 'ROLE_MEMBER'], $token->getRoleNames());
     }
 
+    public function testReplayIsRefusedAcrossThePool(): void
+    {
+        $pool = new \Symfony\Component\Cache\Adapter\ArrayAdapter();
+        $token = self::token();
+        $users = new InMemoryUserProvider(['editor@example.com' => ['password' => '']]);
+        $first = new TokenStorage();
+        (new VerifyExponentialIdentity($first, $users, 'main', $pool))->onKernelRequest(self::event($token));
+        self::assertNotNull($first->getToken());
+        // Another worker: its own static memory, the same pool cache.
+        $second = new TokenStorage();
+        (new VerifyExponentialIdentity($second, $users, 'main', $pool))->onKernelRequest(self::event($token));
+        self::assertNull($second->getToken());
+    }
+
     public function testRolesOffAndSeparateUsers(): void
     {
         putenv('EXP_MKB_APPLY_ROLES=0');

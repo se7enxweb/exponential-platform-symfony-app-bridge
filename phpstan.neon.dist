@@ -1,7 +1,11 @@
 # Static analysis: level 8 (every type declared and checked, nullable values handled).
+# The companion runs inside the application's own PHP and Symfony or CodeIgniter; it is analysed
+# on the 5.x and 6.x branches, where those are development dependencies.
 parameters:
     level: 8
     paths:
         - src
-        - companion
     tmpDir: var/phpstan
+    ignoreErrors:
+        # Rector writes @readonly on downgraded promoted properties that keep a default value.
+        - identifier: property.readOnlyByPhpDocDefaultValue

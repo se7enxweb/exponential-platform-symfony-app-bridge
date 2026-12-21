@@ -6,8 +6,8 @@
     "homepage": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge",
     "support": {
         "issues": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/issues",
-        "source": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/tree/6.x",
-        "docs": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/blob/6.x/README.md"
+        "source": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/tree/5.x",
+        "docs": "https://github.com/se7enxweb/exponential-platform-symfony-app-bridge/blob/5.x/README.md"
     },
     "authors": [
         {
@@ -33,19 +33,19 @@
         "symfony-bundle"
     ],
     "require": {
-        "php": "^8.4",
-        "se7enxweb/exponential-platform-multi-kernel-bundle": "^6.0@dev",
+        "php": "^8.3",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "^5.0@dev",
         "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "^1.0@dev",
-        "symfony/dependency-injection": "^8.1",
-        "symfony/filesystem": "^8.1",
-        "symfony/http-foundation": "^8.1",
-        "symfony/http-kernel": "^8.1"
+        "symfony/dependency-injection": "^7.4",
+        "symfony/filesystem": "^7.4",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4"
     },
     "require-dev": {
         "phpunit/phpunit": "^12.0",
-        "symfony/cache": "^8.1",
-        "symfony/framework-bundle": "^8.1",
-        "symfony/security-core": "^8.1"
+        "symfony/cache": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/security-core": "^7.4"
     },
     "suggest": {
         "symfony/security-core": "Signs the asserted user in for the request (the companion subscriber, proxy mode)"
@@ -79,7 +79,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-6.x": "6.0.x-dev"
+            "dev-5.x": "5.0.x-dev"
         }
     },
     "scripts": {

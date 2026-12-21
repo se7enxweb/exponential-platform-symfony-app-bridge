@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['5.x']
+    branches: ['2.x']
   pull_request:
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: se7enxweb/exponential-platform-multi-kernel-bundle
-          ref: '5.x'
+          ref: '2.x'
           path: .ci/bundle
       - uses: actions/checkout@v5
         with:
@@ -38,7 +38,7 @@ jobs:
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: Install (bundle from the checkout)
         run: |
-          composer config repositories.mkb-bundle '{"type": "path", "url": ".ci/bundle", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-bundle": "5.0.x-dev"}}}'
+          composer config repositories.mkb-bundle '{"type": "path", "url": ".ci/bundle", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-bundle": "2.0.x-dev"}}}'
           composer config repositories.mkb-profile-symfony-app '{"type": "path", "url": ".ci/profile", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-profile-symfony-app": "1.0.x-dev"}}}'
           composer update --no-interaction --no-progress --prefer-dist
       - name: Principle gate (the application's Symfony is never a runtime requirement beyond the platform's)

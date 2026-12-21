@@ -137,7 +137,7 @@ final class SymfonyAppKernel implements ForeignKernelInterface
         }
         $class = $this->kernelClass;
         if (!class_exists($class)) {
-            throw new \RuntimeException(sprintf('The kernel class %s of "%s" is not autoloadable (options.autoload).', $class, $this->name));
+            throw new \RuntimeException(sprintf('The kernel class %s of "%s" (%s) is not autoloadable (options.autoload).', $class, $this->name, $this->root));
         }
         $env = (string) ($this->env['APP_ENV'] ?? 'prod');
         $kernel = new $class($env, \in_array(strtolower((string) ($this->env['APP_DEBUG'] ?? '0')), ['1', 'true'], true));
